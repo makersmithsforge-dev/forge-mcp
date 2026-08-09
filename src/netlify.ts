@@ -30,12 +30,19 @@ export interface BranchDeploy {
   errorMessage: string | null;
 }
 
-function siteSlugFor(project: NetlifyProject): string {
-  // Override hook in case a project's Netlify site slug ever diverges from
-  // its project key; falls back to the key itself.
-  const envKey = `NETLIFY_SITE_${project.toUpperCase().replace(/-/g, "_")}`;
+// Netlify's /sites/{id}/deploys endpoint requires the site's actual API ID
+// (a UUID) — the human-readable project name 404s. Confirmed against the
+// live API: name-based lookup fails, UUID-based lookup succeeds.
+const SITE_IDS: Record<NetlifyProject, string> = {
+  "forge-status": "a4e3006b-d85c-4d27-af6e-b63a2656bde3",
+  "consumeruvprinterproject": "f17a00a6-9589-4bf6-a1a1-839431378504",
+};
+
+function siteIdFor(project: NetlifyProject): string {
+  // Override hook in case a project ever gets recreated with a new site ID.
+  const envKey = `NETLIFY_SITE_ID_${project.toUpperCase().replace(/-/g, "_")}`;
   const override = process.env[envKey];
-  return override && override.length > 0 ? override : project;
+  return override && override.length > 0 ? override : SITE_IDS[project];
 }
 
 function requireToken(): string {
@@ -52,10 +59,10 @@ function requireToken(): string {
  */
 export async function getDeployStatus(project: NetlifyProject): Promise<BranchDeploy[]> {
   const token = requireToken();
-  const slug = siteSlugFor(project);
+  const siteId = siteIdFor(project);
 
   return cached(`deploys:${project}`, async () => {
-    const url = `https://api.netlify.com/api/v1/sites/${encodeURIComponent(slug)}/deploys?per_page=50`;
+    const url = `https://api.netlify.com/api/v1/sites/${encodeURIComponent(siteId)}/deploys?per_page=50`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
