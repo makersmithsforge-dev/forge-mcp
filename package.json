@@ -1,0 +1,25 @@
+{
+  "name": "forge-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only MCP server exposing curated Makersmiths Forge operating state to MCP clients (Claude, ChatGPT, Gemini, Copilot).",
+  "scripts": {
+    "build": "node -e \"console.log('static site only, nothing to compile — functions bundle at deploy time')\"",
+    "test": "tsx --test test/**/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^5.3.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
